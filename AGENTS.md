@@ -96,8 +96,10 @@ The host calls all four from **one thread, one after the other** – no locks, n
   Groups (`vibe_param_groups`, "A · FILTER" = tab A, card FILTER) build the plugin's Editor.
 - **The song position**: `vibe_transport()` (bpm, playing, beat, bar_start, loop) – fill sequencers from it inside
   `vibe_on_audio`; `has == 0` means no host clock: run on your own tempo. SDK 27: the VIBE and the browser fill it from an
-  external MIDI clock too (START/CONTINUE/STOP, Song Position, locked to the master's quarters) – nothing extra to call;
-  don't count F8 clocks yourself, follow `beat`.
+  external MIDI clock too (START/CONTINUE/STOP, Song Position, locked to the master's quarters), and since SDK 31 the VIBE
+  from an Ableton Link session – nothing extra to call; don't count F8 clocks yourself, follow `beat`. To lead a Link
+  session from the firmware: `vibe_transport_ask_play()` / `vibe_transport_ask_tempo()` when the USER presses PLAY or
+  turns TEMPO – never with the tempo you are following.
 
 ## SDK 28: K1–K6 that play music (PLAY KEYS)
 

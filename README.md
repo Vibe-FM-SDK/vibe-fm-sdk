@@ -434,6 +434,40 @@ In VIBE FM VST and in the emulator, the mouse can work your display. With FOCUS 
 tabs at the top, gets `VIBE_EV_TOUCH` with x and y. The VIBE Box's display is a touch screen too; still, a click is always an extra: everything stays playable with the controls. Needs
 VIBE FM VST 0.7.1.
 
+## New in SDK 31 (13 December): Ableton Link
+
+The VIBE joins an **Ableton Link** session – Ableton Live, Ableton Note on a phone, or any other Link app in the same
+WLAN (or in the VIBE's own WLAN). It plays on the session's beat, starts and stops with it (on the next bar, as Link apps
+do), and its MIDI CLOCK OUT carries the session on to an FM-1 or a drum machine behind it. A phone or computer can also
+connect to the VIBE as a Bluetooth MIDI device ("VIBE FM").
+
+**For a firmware: nothing.** Link is one more source of `vibe_transport()` – after the DAW in the plugin and a MIDI clock
+(SDK 27). Whoever reads `vibe_transport()` (or follows `VIBE_EV_TRANSPORT`) plays along. Who leads, on the VIBE: a MIDI
+clock coming in, else Link (when it is on and someone else is in the session), else your own tempo.
+
+New, for a firmware that wants to lead the session:
+
+```c
+vibe_transport_ask_play(1);       /* PLAY pressed: everyone starts – on the session's next bar */
+vibe_transport_ask_play(0);       /* STOP */
+vibe_transport_ask_tempo(128.0f); /* TEMPO turned: the session's tempo, for everyone */
+```
+
+Call them when the **user** does it, while `vibe_transport()->has` – never with the tempo your sequencer is following,
+or you drag everyone's tempo along. The answer comes the usual way (`vibe_transport()`, `VIBE_EV_TRANSPORT`). A START /
+STOP you send with `vibe_transport_out()` counts as a play request too. In the plugin and the browser they do nothing:
+there the DAW or the page leads.
+
+On the device: SETTINGS → NETWORK → ABLETON LINK on. In Live, switch on **Start Stop Sync** (Preferences → Link, Tempo &
+MIDI) – it is off by default, and without it Live shares only the tempo.
+
+The VIBE's runtime does not link Ableton's Link library (GPL-2.0-or-later); a separate service takes part in the session
+and hands the beat over. Nothing of it is in this package, and nothing of it ends up in your firmware. "Ableton" and
+"Link" are trademarks of Ableton AG.
+
+The idea came from **Arctic Scream 2.1.9** by PolarPatch on the FM-1, which plays straight to Ableton Note over Wi-Fi with
+Link and Bluetooth MIDI.
+
 ## New in SDK 29 (27 November): touch everywhere – and knobs that follow
 
 The same touch event now comes on every host, the VIBE included (its touch screen, an iPad as its remote), and

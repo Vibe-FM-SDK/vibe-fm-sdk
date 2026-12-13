@@ -20,7 +20,7 @@
 #include <stdint.h>
 #include <stddef.h>
 
-#define VIBE_SDK_VERSION 29       /* 2 (16.10.2026): IN 1/IN 2, PEDAL, CV/Gate, CLK IN; no LED rings.
+#define VIBE_SDK_VERSION 31       /* 2 (16.10.2026): IN 1/IN 2, PEDAL, CV/Gate, CLK IN; no LED rings.
                                       3 (20.10.2026): storage (vibe_store_*).
                                       4 (21.10.2026): vibe_store_list, vibe_store_read_at (big files, e.g. music).
                                       5 (21.10.2026): time (vibe_frames, vibe_event_heard, latency), two flows
@@ -111,7 +111,15 @@
                                        SHOULD make tappable (VIBE_EV_TOUCH): the tab row under the header (y 40-68: the
                                        page's sub-pages, a mixer's rows, the views), the track letters in the header,
                                        list rows (tracks, files) – a tap does what turning / pressing there would. Nothing
-                                       new to import; an older firmware runs as before (its knobs turn free). */
+                                       new to import; an older firmware runs as before (its knobs turn free).
+                                      30: not in this package (a device-specific layout of the VIBE's own runtime).
+                                      31 (13.12.2026, README "Ableton Link"): the VIBE in an Ableton Link session – Live,
+                                       Note or any Link app in the same network – is one more source of vibe_transport()
+                                       (after the DAW in the plugin and a MIDI clock): it plays on the session's beat, starts
+                                       and stops with it, and its CLOCK OUT carries the session on. Nothing to do for a
+                                       firmware that reads vibe_transport() or follows VIBE_EV_TRANSPORT. New, for one that
+                                       wants to lead: vibe_transport_ask_tempo(bpm), vibe_transport_ask_play(playing). No new
+                                       import or export (the asks stand behind the position's table); elsewhere they do nothing. */
 #define VIBE_HOST_PROTOCOL 7       /* what a host must speak to run a firmware of this SDK – reported by vibe_sdk_version().
                                       SDK 8's additions (notes, parameters) need nothing new from a host: the notes are made
                                       inside the firmware, the parameters are optional exports a host finds by name. So an
@@ -378,6 +386,14 @@ typedef struct {
   double  loop_start, loop_end;   /* in quarter notes */
 } vibe_transport_info;
 const vibe_transport_info *vibe_transport(void);
+/* (SDK 31) asking the host's session – on the VIBE an Ableton Link session it is part of (SETTINGS → NETWORK); everywhere
+   else (a DAW leads the plugin, the browser, a MIDI clock) nothing happens: the host's own transport is not ours to move.
+   Call them when the USER does it – TEMPO turned, PLAY / STOP pressed – while vibe_transport()->has; never from the tempo
+   the sequencer happens to play (that follows the session: asking with it would drag everyone's tempo along).
+   The answer comes the usual way: vibe_transport() and VIBE_EV_TRANSPORT bring the new tempo; a start comes on the
+   session's next bar. A START / STOP sent with vibe_transport_out counts as vibe_transport_ask_play too. */
+void vibe_transport_ask_tempo(float bpm);        /* 20..999: the session's tempo, for everyone in it */
+void vibe_transport_ask_play(int playing);       /* 1 = start (on the next bar), 0 = stop – for everyone with start/stop sync */
 
 /* ---- outputs (SDK 9): two mono outs, and the headphones' own signal ------------------------------------------------
    OUT L / OUT R are two buffers – a firmware may always put different things on them. vibe_outputs() says so to the host:

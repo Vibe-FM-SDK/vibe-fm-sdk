@@ -816,9 +816,15 @@ VIBE_EXPORT(vibe_wasm_param_changed) uint32_t vibe_wasm_param_changed(int word) 
 }
 
 /* ---- SDK 8: the host's position – a table the host fills before each audio block (found by its export's name) ------- */
-static vibe_transport_info vtransport = { 0, 0, 0.0f, 4, 4, 0.0, 0.0, 0, 0.0, 0.0 };
+/* (SDK 31) behind the position's 64 bytes: what the firmware asks the host's session for – a host that knows it finds
+   the magic at @64 ("VTA1"; @68 f32 tempo, @72 its counter, @76 i32 play, @80 its counter); every other host never reads that far. */
+static struct { vibe_transport_info t; uint32_t magic; float ask_bpm; uint32_t ask_bpm_n; int32_t ask_play; uint32_t ask_play_n; }
+  vtr = { { 0, 0, 0.0f, 4, 4, 0.0, 0.0, 0, 0.0, 0.0 }, 0x31415456u /* "VTA1" */, 0.0f, 0, 0, 0 };
+#define vtransport vtr.t
 const vibe_transport_info *vibe_transport(void) { return &vtransport; }
-VIBE_EXPORT(vibe_wasm_transport) void *vibe_wasm_transport(void) { return &vtransport; }
+VIBE_EXPORT(vibe_wasm_transport) void *vibe_wasm_transport(void) { return &vtr; }
+void vibe_transport_ask_tempo(float bpm) { if (bpm >= 20.0f && bpm <= 999.0f) { vtr.ask_bpm = bpm; vtr.ask_bpm_n++; } }
+void vibe_transport_ask_play(int playing) { vtr.ask_play = playing != 0; vtr.ask_play_n++; }
 
 /* ---- SDK 9: MIDI out – a queue in the firmware's memory the host drains after every audio block (Protokoll 7.4) ----
    One writer (the firmware, or the SDK's clock), one reader (the host): data, VIBE_RELEASE, then the counter (6.2).
