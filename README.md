@@ -561,6 +561,12 @@ Three rules, and `vibe-check` tests the first two:
 3. **Every element on the stage is one control of the base**, and says which (`"CUTOFF – or encoder 1"`): HOME's
    overview and controller profiles keep working, whatever the stage looks like.
 
+**How often the stage is drawn.** `vibe_on_stage` runs on the audio thread, so a host does not draw the stage with every
+display frame: the web player draws a stage of up to 400,000 pixels at 15 fps and a bigger one at 10 fps. 960 × 540
+(518,400 pixels) therefore gets 10 fps, 832 × 468 (389,376) gets 15. Keep every call well under 10 ms (`vibe-check`
+measures `stage_max_ms`): each millisecond in it is missing from the audio block. (Found out the hard way by Grigorii
+Bezborodov while making MANTRIS – thank you.)
+
 `VIBE_STAGE_REPLACES` lets the stage take the device's place in the emulator (the device is one key away). Fonts: every
 font `| VG_X2` is twice the size. Put `"stage": {"w": 960, "h": 540}` into `firmware.json`. **`examples/example-stage`** is
 the smallest firmware with a stage (a big dial, a meter, 90 lines); the VIBE DJ's turntables are the big one.

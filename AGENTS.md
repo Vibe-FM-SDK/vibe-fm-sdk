@@ -237,6 +237,8 @@ with `vibe_param_set` (compare once per block). Never write controller-specific 
   input (stage pixels). Three rules: never the only way (display + controls do everything, same sound without it); a
   picture, nothing time-critical; every stage element is one base control and says which. `"stage": {w, h}` in
   firmware.json. `examples/example-stage`.
+- The stage is drawn less often than the display (it runs on the audio thread): the web player draws up to 400,000 pixels
+  at 15 fps, a bigger stage at 10 fps (960 × 540 is bigger). Keep `vibe_on_stage` well under 10 ms.
 
 ## Patterns that work
 
