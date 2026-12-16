@@ -30,15 +30,19 @@ instrument wants something else, and say so on your screen (F1 – F6 captions, 
 | 5 | Display | 4.0", 480 × 320, colour, **a touch screen**: `VIBE_SCREEN_W` × `VIBE_SCREEN_H`, drawn in `vibe_on_draw`. A tap or drag comes as `VIBE_EV_TOUCH` (x, y in display pixels); the soft keys and the four value columns work by themselves – [Touch](README.md#touch-one-display-every-host) |
 | 6 | F1 – F6 | `VB_F1` … `VB_F6` – soft keys right under the screen, their captions are yours to draw |
 | 7 | − + REC STOP PLAY | `VB_OCT_DOWN` (−), `VB_OCT_UP` (+), `VB_REC`, `VB_STOP`, `VB_PLAY` – − / + are the octave keys, as OCT − / OCT + on the VIBE FM |
-| 8 | Encoders 1 – 4 | `VE_1` … `VE_4` (`VIBE_EV_ENCODER`, value = detents, + clockwise) – the four values on the screen |
+| 8 | Encoders 1 – 4 | `VE_1` … `VE_4` (`VIBE_EV_ENCODER`, value = detents, + clockwise) – the four values on the screen. Pressed: `VB_X1` … `VB_X1 + 3` (X1 – X4) |
 | 9 | DATA | `VE_DATA` to turn, `VB_DATA_PUSH` to press |
 | 10 | K1 – K6 | `VB_K1` … `VB_K6` – the colour keys, the firmware's areas (house style SOUND · ENV · LFO · ARP · FX · SEQ) |
-| 11 | A | `VE_A` – the track, or whatever the firmware shows for it |
-| 12 | B | `VE_B` – the sound, or whatever the firmware shows for it |
+| 11 | A | `VE_A` – the track, or whatever the firmware shows for it. Pressed: `VB_X1 + 4` (X5) |
+| 12 | B | `VE_B` – the sound, or whatever the firmware shows for it. Pressed: `VB_X1 + 5` (X6) |
 
 All encoders are endless, with no LED rings: values belong on the display. (Say where each one stands with
 `vibe_led_ring` – a remote that draws the knobs, as the VIBE's iPad page, turns them along.) Buttons come as `VIBE_EV_BUTTON` with
 `e->down` 1 / 0.
+
+**Encoder pushes.** Every encoder but DATA (`VB_DATA_PUSH`) and VOLUME presses as an extra button: 1 – 4 = `VB_X1` … `VB_X1 + 3`,
+A = `VB_X1 + 4`, B = `VB_X1 + 5`. Call `vibe_extras_own(1)` in `vibe_on_init` to get them yourself – without it the host makes
+X1 – X4 into pads 1 – 4 and drops A and B. In the web player a click on a knob (without turning it) is its push.
 
 **Not on the Box:** the VIBE FM's 25 keys, 16 pads, ENTER and ◀ MENU ▶ (`VB_LEFT`, `VB_MENU`, `VB_RIGHT`: a controller can still send them).
 Notes reach the Box over MIDI (the DIN socket, USB-C DATA, or a controller on USB-A HOST). With `vibe_notes(VIBE_NOTES)`
